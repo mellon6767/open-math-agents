@@ -3292,4 +3292,41 @@ theorem no_solution_17161q2 {q : ℕ} (hq : q.Prime) (h_131 : 137 ≤ q) :
   have hpart : q ^ 2 + q + 1 ∣ 315869571517 := hcop.dvd_of_dvd_mul_left hred
   exact pq_sq_p131 hq h_131 hpart
 
+
+set_option maxHeartbeats 512000000 in
+/-- For a prime q >= 149, q^2+q+1 does not divide the odd part of 139^6-9. -/
+theorem pq_sq_p139 {q : ℕ} (hq : q.Prime) (h_139 : 149 ≤ q) : ¬ (q ^ 2 + q + 1 ∣ 225392169161) := by
+  intro hdvd
+  have hle : q ^ 2 + q + 1 ≤ 225392169161 := Nat.le_of_dvd (by norm_num) hdvd
+  have hq3 : q % 3 = 2 := by
+    have hN : (139:ℕ)^6 - 9 = 2^5 * 225392169161 := by norm_num
+    have h1 : q ^ 2 + q + 1 ∣ (139:ℕ)^6 - 9 := by
+      rw [hN]
+      exact dvd_mul_of_dvd_right hdvd _
+    exact mod_three_q (by norm_num) (by norm_num) hq (by omega) h1
+  obtain ⟨k, hk⟩ : ∃ k, q = 3*k + 2 := ⟨q/3, by omega⟩
+  rw [hk] at hdvd
+  have hqb : q ≤ 474770 := by nlinarith
+  have hkmax : k ≤ 158252 := by omega
+  interval_cases k <;> norm_num at hdvd <;> omega
+
+set_option maxHeartbeats 512000000 in
+/-- The two-prime shape k = 19321 q^2 is never a solution (for prime q >= 149). -/
+theorem no_solution_19321q2 {q : ℕ} (hq : q.Prime) (h_139 : 149 ≤ q) :
+    ¬ ((139 ^ 2 * q ^ 2) ^ 3 ≡ (139 ^ 2 * q ^ 2).divisors.card
+        [MOD (139 ^ 2 * q ^ 2).divisors.sum id]) := by
+  intro hcong
+  have hpr : (139 : ℕ).Prime := by norm_num
+  have hne : (139 : ℕ) ≠ q := by omega
+  have hred : q ^ 2 + q + 1 ∣ (139:ℕ) ^ 6 - 9 := two_prime_sq_reduction (p := 139) (q := q) hpr hq hne hcong
+  have hf : (139:ℕ) ^ 6 - 9 = 2 ^ 5 * 225392169161 := by norm_num
+  rw [hf] at hred
+  have hqodd : Odd q := hq.odd_of_ne_two (by omega)
+  obtain ⟨m, hm⟩ := hqodd
+  have hQodd : Odd (q ^ 2 + q + 1) := ⟨2 * m ^ 2 + 3 * m + 1, by rw [hm]; ring⟩
+  have hcop2 : Nat.Coprime (q ^ 2 + q + 1) 2 := Nat.coprime_two_right.mpr hQodd
+  have hcop : Nat.Coprime (q ^ 2 + q + 1) (2 ^ 5) := hcop2.pow_right 5
+  have hpart : q ^ 2 + q + 1 ∣ 225392169161 := hcop.dvd_of_dvd_mul_left hred
+  exact pq_sq_p139 hq h_139 hpart
+
 end A323250
